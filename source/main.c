@@ -1,4 +1,3 @@
-#include <calico.h>
 #include <nds.h>
 #include <stdio.h>
 
@@ -15,7 +14,8 @@ int main(void) {
     int sel = 0;
     int voted = -1;
 
-    while (1) {
+    while (pmMainLoop()) {
+        swiWaitForVBlank();
         scanKeys();
         int down = keysDown();
         if (down & KEY_DOWN) sel = (sel + 1) % 3;
@@ -35,8 +35,6 @@ int main(void) {
             iprintf("  %s %s\n", i == sel ? ">" : " ", names[i]);
         if (voted >= 0)
             iprintf("\n  Tu as vote : %s\n", names[voted]);
-
-        swiWaitForVBlank();
     }
     return 0;
 }
