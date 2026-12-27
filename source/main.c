@@ -1,40 +1,26 @@
 #include <nds.h>
 #include <stdio.h>
 
-int main(void) {
-    PrintConsole top, bottom;
-    videoSetMode(MODE_0_2D);
-    videoSetModeSub(MODE_0_2D);
-    vramSetBankA(VRAM_A_MAIN_BG);
-    vramSetBankC(VRAM_C_SUB_BG);
-    consoleInit(&top, 3, BgType_Text4bpp, BgSize_T_256x256, 31, 0, true, true);
-    consoleInit(&bottom, 3, BgType_Text4bpp, BgSize_T_256x256, 31, 0, false, true);
+static volatile int frame = 0;
 
-    const char *names[3] = {"Teheiura", "Moana", "Kevin"};
-    int sel = 0;
-    int voted = -1;
+static void Vblank(void) {
+    frame++;
+}
+
+int main(void) {
+    irqSet(IRQ_VBLANK, Vblank);
+    consoleDemoInit();
+
+    iprintf("\n\n   === KOH-LANTA DS ===\n\n");
+    iprintf("   Jour 1 - Le camp\n\n");
+    iprintf("   Appuie sur A\n");
 
     while (pmMainLoop()) {
         swiWaitForVBlank();
         scanKeys();
-        int down = keysDown();
-        if (down & KEY_DOWN) sel = (sel + 1) % 3;
-        if (down & KEY_UP) sel = (sel + 2) % 3;
-        if (down & KEY_A) voted = sel;
-
-        consoleSelect(&top);
-        consoleClear();
-        iprintf("\n\n   === KOH-LANTA DS ===\n\n");
-        iprintf("   Jour 1 - Le camp\n\n");
-        iprintf("   Conseil : qui eliminer ?\n");
-
-        consoleSelect(&bottom);
-        consoleClear();
-        iprintf("\n  Vote (haut/bas puis A)\n\n");
-        for (int i = 0; i < 3; i++)
-            iprintf("  %s %s\n", i == sel ? ">" : " ", names[i]);
-        if (voted >= 0)
-            iprintf("\n  Tu as vote : %s\n", names[voted]);
+        int keys = keysDown();
+        if (keys & KEY_A) iprintf("   A presse !\n");
+        iprintf("\x1b[20;3HFrame = %d", frame);
     }
     return 0;
 }
