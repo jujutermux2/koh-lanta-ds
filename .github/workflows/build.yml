@@ -12,7 +12,12 @@ jobs:
         run: dkp-pacman -Syu --noconfirm nds-dev
       - name: Compiler
         run: make
+      - name: Lister les fichiers
+        run: ls -la
       - uses: actions/upload-artifact@v4
         with:
           name: kohlanta-nds
-          path: kohlanta.nds
+          path: |
+            *.nds
+            *.elf
+          if-no-files-found: error
